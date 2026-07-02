@@ -35,28 +35,14 @@ html {
 body {
   position: relative;
   width: 100%;
-  color: #444444;
+  color: #ffffff;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Ubuntu, 'Helvetica Neue', sans-serif;
-  background-color: #fafafa;
+  background-color: #000000;
 }
 
-/* Dark mode defaults when Tailwind 'dark' class is present on <html> */
-.dark body {
-  background-color: #0b1220; /* deep navy */
-  color: #d1d5db; /* slate-300 */
-}
-
-.dark a {
+a {
   color: #fb923c; /* orange-400 */
 }
-
-/* Additional dark-mode fallbacks for common utility colors used in components */
-.dark .bg-white { background-color: #0b1220 !important; }
-.dark .text-neutral-900 { color: #d1d5db !important; }
-.dark .text-neutral-700 { color: #cbd5e1 !important; }
-.dark .text-neutral-500 { color: #9ca3af !important; }
-.dark .text-neutral-100 { color: #f3f4f6 !important; }
-.dark .bg-stone-800 { background-color: #0f1724 !important; }
 
 td,
 th {

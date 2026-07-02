@@ -8,8 +8,8 @@ import TimelineItem from './TimelineItem';
 
 const Resume: FC = memo(() => {
   return (
-    <Section className="bg-neutral-100 dark:bg-neutral-900" sectionId={SectionId.Resume}>
-      <div className="flex flex-col divide-y-2 divide-neutral-300 dark:divide-neutral-800">
+    <Section className="bg-neutral-900" sectionId={SectionId.Resume}>
+      <div className="flex flex-col divide-y-2 divide-neutral-800">
         <ResumeSection title="Education">
           {/* Vertical orange timeline line; dots are positioned relative to this border */}
           <div className="ml-1.5 border-l-2 border-orange-500/30">
@@ -20,7 +20,7 @@ const Resume: FC = memo(() => {
         </ResumeSection>
 
         <ResumeSection title="Skills">
-          <p className="pb-6 text-sm text-neutral-600 dark:text-neutral-400">
+          <p className="pb-6 text-sm text-neutral-400">
             Some of my technical skills. Click a badge for details (if available).
           </p>
           <div className="w-full">

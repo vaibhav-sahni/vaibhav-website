@@ -6,7 +6,6 @@ import {FC, Fragment, memo, useCallback, useMemo, useState} from 'react';
 
 import {SectionId} from '../../data/data';
 import {useNavObserver} from '../../hooks/useNavObserver';
-import useTheme from '../../hooks/useTheme';
 
 export const headerID = 'headerNav';
 
@@ -34,7 +33,6 @@ const DesktopNav: FC<{navSections: SectionId[]; currentSection: SectionId | null
       'px-1 py-0.5 text-sm font-medium first-letter:uppercase transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 rounded';
     const activeClass = classNames(baseClass, 'text-orange-400');
     const inactiveClass = classNames(baseClass, 'text-neutral-300 hover:text-white');
-    const {theme, setTheme} = useTheme();
     return (
       <header
         className="fixed top-0 z-50 hidden w-full border-b border-white/5 bg-neutral-900/80 backdrop-blur-md sm:block"
@@ -52,12 +50,6 @@ const DesktopNav: FC<{navSections: SectionId[]; currentSection: SectionId | null
               />
             ))}
           </nav>
-          <button
-            aria-label="Toggle theme"
-            className="rounded-md px-2 py-1 text-sm text-neutral-300 transition-colors hover:bg-neutral-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-            {theme === 'dark' ? 'Light' : 'Dark'}
-          </button>
         </div>
       </header>
     );
@@ -76,7 +68,6 @@ const MobileNav: FC<{navSections: SectionId[]; currentSection: SectionId | null}
       'p-2 rounded-md first-letter:uppercase transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500';
     const activeClass = classNames(baseClass, 'bg-neutral-900 text-white font-bold');
     const inactiveClass = classNames(baseClass, 'text-neutral-200 font-medium');
-    const {theme, setTheme} = useTheme();
     return (
       <>
         <button
@@ -118,13 +109,6 @@ const MobileNav: FC<{navSections: SectionId[]; currentSection: SectionId | null}
                       section={section}
                     />
                   ))}
-                  <div className="mt-4 px-2">
-                    <button
-                      className="w-full rounded bg-neutral-700/40 p-2 text-sm font-medium text-white"
-                      onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-                      {theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                    </button>
-                  </div>
                 </nav>
               </div>
             </Transition.Child>
@@ -142,11 +126,7 @@ const NavItem: FC<{
   inactiveClass: string;
   onClick?: () => void;
 }> = memo(({section, current, inactiveClass, activeClass, onClick}) => {
-  const navClass = classNames(
-    current ? activeClass : inactiveClass,
-    'hover:text-orange-500',
-    'dark:hover:text-orange-500',
-  );
+  const navClass = classNames(current ? activeClass : inactiveClass, 'hover:text-orange-500');
   return (
     <Link className={navClass} href={`/#${section}`} key={section} onClick={onClick}>
       {section}

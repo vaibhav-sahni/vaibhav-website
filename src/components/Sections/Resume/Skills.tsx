@@ -74,7 +74,7 @@ const SkillIcon: FC<{name: string; className?: string}> = ({name, className}) =>
       {selectedSrc === null ? (
         <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <svg aria-hidden height="100%" viewBox="0 0 24 24" width="100%">
-            <text fill="#111827" fontSize="9" fontWeight="700" textAnchor="middle" x="12" y="16">
+            <text fill="#ffffff" fontSize="9" fontWeight="700" textAnchor="middle" x="12" y="16">
               {name
                 .split(/\s|\.|\+/)
                 .map(part => part.replace(/[^A-Za-z0-9]/g, ''))
@@ -250,16 +250,16 @@ export const SkillBadge: FC<{skill: SkillType}> = memo(({skill}) => {
       {/* Popover */}
       {open ? (
         <div
-          className="absolute z-50 left-1/2 transform -translate-x-1/2 top-full mt-2 w-72 max-w-xs bg-white dark:bg-neutral-900 text-sm text-neutral-900 dark:text-neutral-100 rounded-md shadow-lg ring-1 ring-black/5"
+          className="absolute z-50 left-1/2 transform -translate-x-1/2 top-full mt-2 w-72 max-w-xs bg-neutral-900 text-sm text-white rounded-md shadow-lg ring-1 ring-white/10"
           onMouseEnter={() => cancelClose()}
           onMouseLeave={() => scheduleClose()}
           ref={popoverRef}>
           <div className="p-3">
             <div className="font-semibold mb-1">{name}</div>
             {loading ? (
-              <div className="text-xs text-neutral-500">Loading...</div>
+              <div className="text-xs text-neutral-400">Loading...</div>
             ) : (
-              <div className="text-xs text-neutral-700 leading-relaxed">
+              <div className="text-xs text-neutral-300 leading-relaxed">
                 {summary ? (
                   <>
                     {summary.length > 400 ? `${summary.slice(0, 400)}...` : summary}
@@ -276,7 +276,7 @@ export const SkillBadge: FC<{skill: SkillType}> = memo(({skill}) => {
                     </div>
                   </>
                 ) : (
-                  <div className="text-xs text-neutral-500">No summary available.</div>
+                  <div className="text-xs text-neutral-400">No summary available.</div>
                 )}
               </div>
             )}
