@@ -3,12 +3,12 @@ module.exports = {
   content: ['./src/**/*.{js,ts,jsx,tsx,css,scss}'],
   darkMode: 'class',
   theme: {
-    animation: {
-      blink: 'blink 0.5s step-end infinite',
-    },
     extend: {
       colors: {
         yellow: '#efc603',
+      },
+      animation: {
+        blink: 'blink 0.5s step-end infinite',
       },
       keyframes: {
         typing: {

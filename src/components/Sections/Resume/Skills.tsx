@@ -1,4 +1,4 @@
-import {FC, memo, PropsWithChildren, useState, useEffect, useRef} from 'react';
+import {FC, memo, PropsWithChildren, useEffect, useRef,useState} from 'react';
 
 import {Skill as SkillType, SkillGroup as SkillGroupType} from '../../../data/dataDef';
 
@@ -9,23 +9,23 @@ const SkillIcon: FC<{name: string; className?: string}> = ({name, className}) =>
   const raw = name.toLowerCase().trim();
   // filename aliases are handled via 'candidates' below
 
-  // use PNG files only per user's request
-  // produce a list of candidate filenames for common skills (so 'C++' maps to cpp.png, c-plus-plus.png, etc.)
-  const candidates = (() => {
-    const base = (n: string) => n.replace(/\.svg$/, '').replace(/\.png$/, '') + '.png';
-    if (/c\+\+|c\s*plus\s*plus|cpp/.test(raw)) return ['cpp.png', 'c-plus-plus.png', 'cplus.png'];
-    if (/node\.?js|nodejs/.test(raw)) return ['node-js.png', 'nodejs.png', 'node.png'];
-    if (/next\.?js|nextjs/.test(raw)) return ['next-js.png', 'nextjs.png'];
-    if (/typescript|ts/.test(raw) && !/postgres|mysql/.test(raw)) return ['typescript.png', 'ts.png'];
-    if (/javascript|js/.test(raw)) return ['javascript.png', 'js.png'];
-    // default: normalized key
-    const key = raw.replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    return [base(key)];
-  })();
-
   const [selectedSrc, setSelectedSrc] = useState<string | null>(null);
 
   useEffect(() => {
+    // use PNG files only per user's request
+    // produce a list of candidate filenames for common skills (so 'C++' maps to cpp.png, c-plus-plus.png, etc.)
+    const candidates = (() => {
+      const base = (n: string) => n.replace(/\.svg$/, '').replace(/\.png$/, '') + '.png';
+      if (/c\+\+|c\s*plus\s*plus|cpp/.test(raw)) return ['cpp.png', 'c-plus-plus.png', 'cplus.png'];
+      if (/node\.?js|nodejs/.test(raw)) return ['node-js.png', 'nodejs.png', 'node.png'];
+      if (/next\.?js|nextjs/.test(raw)) return ['next-js.png', 'nextjs.png'];
+      if (/typescript|ts/.test(raw) && !/postgres|mysql/.test(raw)) return ['typescript.png', 'ts.png'];
+      if (/javascript|js/.test(raw)) return ['javascript.png', 'js.png'];
+      // default: normalized key
+      const key = raw.replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      return [base(key)];
+    })();
+
     let cancelled = false;
     (async () => {
       for (const candidate of candidates) {
@@ -59,22 +59,22 @@ const SkillIcon: FC<{name: string; className?: string}> = ({name, className}) =>
     <span className={`relative inline-block ${className}`}>
       {selectedSrc ? (
         <img
-          src={selectedSrc}
           alt={name}
           className="block w-full h-full object-contain"
-          onError={(e) => {
+          onError={e => {
             const el = e.currentTarget as HTMLImageElement;
             // hide the image so the inline fallback shows
             el.style.display = 'none';
           }}
+          src={selectedSrc}
         />
       ) : null}
 
       {/* inline fallback (initials) — show only when PNG is confirmed missing */}
-  {selectedSrc === null ? (
+      {selectedSrc === null ? (
         <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <svg width="100%" height="100%" viewBox={`0 0 24 24`} aria-hidden>
-            <text x="12" y="16" textAnchor="middle" fontSize="9" fontWeight="700" fill="#111827">
+          <svg aria-hidden height="100%" viewBox="0 0 24 24" width="100%">
+            <text fill="#111827" fontSize="9" fontWeight="700" textAnchor="middle" x="12" y="16">
               {name
                 .split(/\s|\.|\+/)
                 .map(part => part.replace(/[^A-Za-z0-9]/g, ''))
@@ -87,7 +87,7 @@ const SkillIcon: FC<{name: string; className?: string}> = ({name, className}) =>
           </svg>
         </span>
       ) : null}
-      </span>
+    </span>
   );
 };
 
@@ -104,12 +104,15 @@ export const SkillBadge: FC<{skill: SkillType}> = memo(({skill}) => {
 
   const fetchSummary = async (queryName: string) => {
     // Normalized, hardcoded wiki title aliases to avoid ambiguous pages.
-    const normalized = queryName.toLowerCase().replace(/[^a-z0-9+\-]+/g, '-').replace(/(^-|-$)/g, '');
+    const normalized = queryName
+      .toLowerCase()
+      .replace(/[^a-z0-9+-]+/g, '-')
+      .replace(/(^-|-$)/g, '');
     const aliasMap: Record<string, string> = {
       java: 'Java (programming language)',
       python: 'Python (programming language)',
       pandas: 'pandas (software)',
-      'numpy': 'NumPy',
+      numpy: 'NumPy',
       django: 'Django (web framework)',
       'c++': 'C++',
       cpp: 'C++',
@@ -127,7 +130,7 @@ export const SkillBadge: FC<{skill: SkillType}> = memo(({skill}) => {
       js: 'JavaScript',
       typescript: 'TypeScript',
       sql: 'SQL',
-      fastapi: 'FastAPI'
+      fastapi: 'FastAPI',
     };
     const wikiTitle = aliasMap[normalized] || queryName;
     if (cacheRef.current[queryName]) {
@@ -136,12 +139,12 @@ export const SkillBadge: FC<{skill: SkillType}> = memo(({skill}) => {
     }
     setLoading(true);
     try {
-  const title = encodeURIComponent(wikiTitle);
-  const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${title}`);
+      const title = encodeURIComponent(wikiTitle);
+      const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${title}`);
       if (!res.ok) throw new Error('no summary');
       const data = await res.json();
-  const extract = data.extract || data.description || null;
-  const url = data.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${encodeURIComponent(wikiTitle)}`;
+      const extract = data.extract || data.description || null;
+      const url = data.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${encodeURIComponent(wikiTitle)}`;
       if (extract) {
         cacheRef.current[queryName] = {text: extract, url};
         setSummary(extract);
@@ -150,7 +153,10 @@ export const SkillBadge: FC<{skill: SkillType}> = memo(({skill}) => {
         setSummary('No summary available.');
       }
     } catch (err) {
-      cacheRef.current[queryName] = {text: 'No summary available.', url: `https://en.wikipedia.org/wiki/${encodeURIComponent(queryName)}`};
+      cacheRef.current[queryName] = {
+        text: 'No summary available.',
+        url: `https://en.wikipedia.org/wiki/${encodeURIComponent(queryName)}`,
+      };
       setSummary('No summary available.');
     } finally {
       setLoading(false);
@@ -182,21 +188,9 @@ export const SkillBadge: FC<{skill: SkillType}> = memo(({skill}) => {
   return (
     <div className="relative inline-block">
       <button
-        ref={openerRef}
-        type="button"
-        aria-label={name}
         aria-expanded={open}
-        onMouseEnter={() => {
-          cancelClose();
-          show();
-        }}
-        onFocus={() => {
-          cancelClose();
-          show();
-        }}
-        onMouseLeave={() => {
-          scheduleClose();
-        }}
+        aria-label={name}
+        className="flex items-center justify-center transform transition-transform duration-200 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-orange-400"
         onBlur={() => {
           scheduleClose();
         }}
@@ -234,20 +228,32 @@ export const SkillBadge: FC<{skill: SkillType}> = memo(({skill}) => {
           };
           openOfficial();
         }}
-        className="flex items-center justify-center transform transition-transform duration-200 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-orange-400"
-        title={name}>
+        onFocus={() => {
+          cancelClose();
+          show();
+        }}
+        onMouseEnter={() => {
+          cancelClose();
+          show();
+        }}
+        onMouseLeave={() => {
+          scheduleClose();
+        }}
+        ref={openerRef}
+        title={name}
+        type="button">
         <div className="h-12 w-12 sm:h-16 sm:w-16 md:h-20 md:w-20 lg:h-24 lg:w-24">
-          <SkillIcon name={name} className="h-full w-full" />
+          <SkillIcon className="h-full w-full" name={name} />
         </div>
       </button>
 
       {/* Popover */}
       {open ? (
         <div
-          ref={popoverRef}
+          className="absolute z-50 left-1/2 transform -translate-x-1/2 top-full mt-2 w-72 max-w-xs bg-white dark:bg-neutral-900 text-sm text-neutral-900 dark:text-neutral-100 rounded-md shadow-lg ring-1 ring-black/5"
           onMouseEnter={() => cancelClose()}
           onMouseLeave={() => scheduleClose()}
-          className="absolute z-50 left-1/2 transform -translate-x-1/2 top-full mt-2 w-72 max-w-xs bg-white dark:bg-neutral-900 text-sm text-neutral-900 dark:text-neutral-100 rounded-md shadow-lg ring-1 ring-black/5">
+          ref={popoverRef}>
           <div className="p-3">
             <div className="font-semibold mb-1">{name}</div>
             {loading ? (
@@ -258,7 +264,15 @@ export const SkillBadge: FC<{skill: SkillType}> = memo(({skill}) => {
                   <>
                     {summary.length > 400 ? `${summary.slice(0, 400)}...` : summary}
                     <div className="mt-2">
-                      <a href={cacheRef.current[name]?.url || `https://en.wikipedia.org/wiki/${encodeURIComponent(name)}`} target="_blank" rel="noopener noreferrer" className="text-orange-500 underline text-xs">Read more</a>
+                      <a
+                        className="text-orange-500 underline text-xs"
+                        href={
+                          cacheRef.current[name]?.url || `https://en.wikipedia.org/wiki/${encodeURIComponent(name)}`
+                        }
+                        rel="noopener noreferrer"
+                        target="_blank">
+                        Read more
+                      </a>
                     </div>
                   </>
                 ) : (
@@ -284,7 +298,7 @@ export const SkillGroup: FC<PropsWithChildren<{skillGroup: SkillGroupType}>> = m
     <div className="w-full">
       <div className="flex flex-wrap justify-center gap-x-6 gap-y-6 py-4">
         {skills.map((skill, index) => (
-          <div key={`${skill.name}-${index}`} className="flex justify-center">
+          <div className="flex justify-center" key={`${skill.name}-${index}`}>
             <SkillBadge skill={skill} />
           </div>
         ))}

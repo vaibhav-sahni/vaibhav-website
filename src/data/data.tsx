@@ -14,9 +14,8 @@ import GithubIcon from '../components/Icon/GithubIcon';
 import InstagramIcon from '../components/Icon/InstagramIcon';
 import LinkedInIcon from '../components/Icon/LinkedInIcon';
 import heroImage from '../images/bgimg.jpg';
-import projectimage from '../images/portfolio/black.jpg';
 import cifar10image from '../images/portfolio/cifar10.jpg';
-import riscvimage from '../images/portfolio/riscv.png'
+import riscvimage from '../images/portfolio/riscv.png';
 import movieratingimage from '../images/portfolio/movierating.jpg';
 import profilepic from '../images/profilepic.jpg';
 import testimonialImage from '../images/testimonial.webp';
@@ -70,7 +69,7 @@ export const heroData: Hero = {
           strings: ['Vaibhav Sahni', 'A Web Developer', 'A Computer Scientist', 'A Pianist', 'A Golfer'],
           autoStart: true,
           loop: true,
-          //wrapperClassName: 'text-orange-500',
+          wrapperClassName: 'text-orange-400',
           cursorClassName: 'text-orange-500 animate-blink',
         }}
       />
@@ -120,8 +119,7 @@ export const aboutData: About = {
 };
 
 /**
- * Skills section: TODO: REMOVE LEVELS FORM THIS. RATHER JUST KEEP IT A SIMPLE LISTING WHERE I CAN VIEW ALL MY SKILLS. THE BAR IS 
- * SOMEHOW INDICATING I AM NOT GOOD AT CERTAIN THINGS WHICH IS NOT THE FEELING I WANT TO PUT ACROSS.
+ * Skills section
  */
 export const skills: SkillGroup[] = [
   {
@@ -157,7 +155,7 @@ export const skills: SkillGroup[] = [
 ];
 
 /**
- * Portfolio section: Quite elegant if i must say, can be seamlessly increased or decreased at will.
+ * Portfolio section
  */
 export const portfolioItems: PortfolioItem[] = [
   {
@@ -179,41 +177,10 @@ export const portfolioItems: PortfolioItem[] = [
     url: 'https://github.com/vaibhav-sahni',
     image: riscvimage,
   },
-  {
-    title: 'Coming soon',
-    description: 'Making a new project...',
-    url: 'https://github.com/vaibhav-sahni',
-    image: projectimage,
-  },
-  {
-    title: 'Coming soon',
-    description: 'Making a new project...',
-    url: 'https://github.com/vaibhav-sahni',
-    image: projectimage,
-  },
-  {
-    title: 'Coming soon',
-    description: 'Making a new project...',
-    url: 'https://github.com/vaibhav-sahni',
-    image: projectimage,
-  },
-  {
-    title: 'Coming soon',
-    description: 'Making a new project...',
-    url: 'https://github.com/vaibhav-sahni',
-    image: projectimage,
-  },
-  {
-    title: 'Coming soon',
-    description: 'Making a new project...',
-    url: 'https://github.com/vaibhav-sahni',
-    image: projectimage,
-  },
 ];
 
 /**
- * Resume section -- TODO: Maybe implemement a timeline type scale where I can see the order of my employments/associations in chronological order
- * Lookup on bootstrap, or, additionally can implement accordion as a table type.
+ * Education timeline
  */
 export const education: TimelineItem[] = [
   {
@@ -235,55 +202,13 @@ export const education: TimelineItem[] = [
     content: <p></p>,
   },
 ];
-/*
-export const experience: TimelineItem[] = [
-  {
-    date: 'March 2010 - Present',
-    location: 'Awesome Development Company',
-    title: 'Senior UX Engineer',
-    content: (
-      <p>
-        Describe work, special projects, notable achievements, what technologies you have been working with, and
-        anything else that would be useful for an employer to know.
-      </p>
-    ),
-  },
-  {
-    date: 'March 2007 - February 2010',
-    location: 'Garage Startup Studio',
-    title: 'Junior bug fixer',
-    content: (
-      <p>
-        Describe work, special projects, notable achievements, what technologies you have been working with, and
-        anything else that would be useful for an employer to know.
-      </p>
-    ),
-  },
-];
 
-*/
 /**
  * Testimonial section
  */
 export const testimonial: TestimonialSection = {
   imageSrc: testimonialImage,
-  testimonials: [
-    {
-      name: '',
-      text: '',
-      image: '',
-    },
-    {
-      name: '',
-      text: '',
-      image: '',
-    },
-    {
-      name: '',
-      text: '',
-      image: '',
-    },
-  ],
+  testimonials: [],
 };
 
 /**

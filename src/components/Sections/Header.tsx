@@ -13,7 +13,7 @@ export const headerID = 'headerNav';
 const Header: FC = memo(() => {
   const [currentSection, setCurrentSection] = useState<SectionId | null>(null);
   const navSections = useMemo(
-    () => [SectionId.About, SectionId.Resume, SectionId.Portfolio, SectionId.Testimonials, SectionId.Contact],
+    () => [SectionId.About, SectionId.Resume, SectionId.Portfolio, SectionId.Contact],
     [],
   );
 
@@ -34,14 +34,17 @@ const Header: FC = memo(() => {
 const DesktopNav: FC<{navSections: SectionId[]; currentSection: SectionId | null}> = memo(
   ({navSections, currentSection}) => {
     const baseClass =
-      '-m-1.5 p-1.5 rounded-md font-bold first-letter:uppercase hover:transition-colors hover:duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 hover:text-orange-500 dark:hover:text-orange-500 sm:hover:text-orange-500 dark:sm:hover:text-orange-500 text-neutral-100 dark:text-neutral-100';
-    const activeClass = classNames(baseClass, 'text-orange-500');
-    const inactiveClass = classNames(baseClass, 'text-neutral-100');
+      'px-1 py-0.5 text-sm font-medium first-letter:uppercase transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 rounded';
+    const activeClass = classNames(baseClass, 'text-orange-400');
+    const inactiveClass = classNames(baseClass, 'text-neutral-300 hover:text-white');
     const {theme, setTheme} = useTheme();
     return (
-      <header className="fixed top-0 z-50 hidden w-full bg-neutral-900/50 p-4 backdrop-blur sm:block" id={headerID}>
-        <div className="flex items-center justify-center">
-          <nav className="flex justify-center gap-x-8">
+      <header
+        className="fixed top-0 z-50 hidden w-full border-b border-white/5 bg-neutral-900/80 backdrop-blur-md sm:block"
+        id={headerID}>
+        <div className="mx-auto flex max-w-screen-lg items-center justify-between px-8 py-4">
+          <span className="text-sm font-semibold tracking-tight text-white">VS</span>
+          <nav className="flex items-center gap-x-6">
             {navSections.map(section => (
               <NavItem
                 activeClass={activeClass}
@@ -52,14 +55,12 @@ const DesktopNav: FC<{navSections: SectionId[]; currentSection: SectionId | null
               />
             ))}
           </nav>
-          <div className="absolute right-4 top-3">
-            <button
-              aria-label="Toggle theme"
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className="rounded p-1 bg-neutral-800/30 hover:bg-neutral-800/50 text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
-              {theme === 'dark' ? '🌙' : '☀️'}
-            </button>
-          </div>
+          <button
+            aria-label="Toggle theme"
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            className="rounded-md px-2 py-1 text-sm text-neutral-300 transition-colors hover:bg-neutral-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+            {theme === 'dark' ? 'Light' : 'Dark'}
+          </button>
         </div>
       </header>
     );

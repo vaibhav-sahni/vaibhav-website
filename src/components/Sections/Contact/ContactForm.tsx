@@ -41,10 +41,10 @@ const ContactForm: FC = memo(() => {
   );
 
   const inputClasses =
-    'bg-neutral-700 border-0 focus:border-0 focus:outline-none focus:ring-1 focus:ring-orange-600 rounded-md placeholder:text-neutral-400 placeholder:text-sm text-neutral-200 text-sm';
+    'rounded-lg bg-neutral-700/60 border border-neutral-600 px-3 py-2.5 text-sm text-neutral-200 placeholder:text-neutral-500 transition-colors focus:border-orange-500 focus:bg-neutral-700 focus:outline-none focus:ring-1 focus:ring-orange-500';
 
   return (
-    <form className="grid min-h-[320px] grid-cols-1 gap-y-4" method="POST" onSubmit={handleSendMessage}>
+    <form className="flex flex-col gap-y-4" method="POST" onSubmit={handleSendMessage}>
       <input className={inputClasses} name="name" onChange={onChange} placeholder="Name" required type="text" />
       <input
         autoComplete="email"
@@ -66,7 +66,7 @@ const ContactForm: FC = memo(() => {
       />
       <button
         aria-label="Submit contact form"
-  className="w-max rounded-full border-2 border-orange-600 bg-stone-900 dark:bg-stone-800 px-4 py-2 text-sm font-medium text-white dark:text-neutral-100 shadow-md outline-none hover:bg-stone-800 dark:hover:bg-stone-700 focus:ring-2 focus:ring-orange-600 focus:ring-offset-2 focus:ring-offset-stone-800"
+        className="w-max rounded-lg bg-orange-500 px-6 py-2.5 text-sm font-semibold text-white shadow-md transition-colors duration-200 hover:bg-orange-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-800"
         type="submit">
         Send Message
       </button>
