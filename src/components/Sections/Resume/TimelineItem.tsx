@@ -15,9 +15,7 @@ const TimelineItem: FC<{item: TimelineItem}> = memo(({item}) => {
         <span className="text-neutral-400">·</span>
         <span className="italic text-neutral-500 dark:text-neutral-400">{location}</span>
       </div>
-      {content && (
-        <div className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">{content}</div>
-      )}
+      {content && <div className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">{content}</div>}
     </div>
   );
 });

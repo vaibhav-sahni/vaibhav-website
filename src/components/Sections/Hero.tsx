@@ -32,9 +32,7 @@ const Hero: FC = memo(() => {
           </h1>
 
           {/* Description */}
-          <div className="flex max-w-xl flex-col gap-y-2 text-base text-stone-200/90 sm:text-lg">
-            {description}
-          </div>
+          <div className="flex max-w-xl flex-col gap-y-2 text-base text-stone-200/90 sm:text-lg">{description}</div>
 
           {/* Social links */}
           <div className="flex gap-x-2 text-neutral-200">

@@ -13,11 +13,7 @@ const About: FC = memo(() => {
         {!!profileImageSrc && (
           <div className="flex justify-center md:shrink-0 md:justify-start">
             <div className="relative h-44 w-44 overflow-hidden rounded-2xl ring-4 ring-orange-500/20 ring-offset-4 ring-offset-neutral-800 md:h-52 md:w-52">
-              <Image
-                alt="about-me-image"
-                className="h-full w-full object-cover"
-                src={profileImageSrc}
-              />
+              <Image alt="about-me-image" className="h-full w-full object-cover" src={profileImageSrc} />
             </div>
           </div>
         )}
@@ -36,9 +32,7 @@ const About: FC = memo(() => {
           {/* Info grid — each item is a subtle card tile */}
           <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {aboutItems.map(({label, text, Icon}, idx) => (
-              <div
-                className="flex items-start gap-x-3 rounded-lg bg-neutral-700/40 px-4 py-3"
-                key={idx}>
+              <div className="flex items-start gap-x-3 rounded-lg bg-neutral-700/40 px-4 py-3" key={idx}>
                 {Icon && <Icon className="mt-0.5 h-4 w-4 shrink-0 text-orange-400" />}
                 <div className="min-w-0">
                   <dt className="text-xs font-semibold uppercase tracking-wider text-neutral-400">{label}</dt>

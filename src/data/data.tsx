@@ -15,8 +15,8 @@ import InstagramIcon from '../components/Icon/InstagramIcon';
 import LinkedInIcon from '../components/Icon/LinkedInIcon';
 import heroImage from '../images/bgimg.jpg';
 import cifar10image from '../images/portfolio/cifar10.jpg';
-import riscvimage from '../images/portfolio/riscv.png';
 import movieratingimage from '../images/portfolio/movierating.jpg';
+import riscvimage from '../images/portfolio/riscv.png';
 import profilepic from '../images/profilepic.jpg';
 import testimonialImage from '../images/testimonial.webp';
 import {
@@ -124,13 +124,7 @@ export const aboutData: About = {
 export const skills: SkillGroup[] = [
   {
     name: 'Programming Languages',
-    skills: [
-      {name: 'Python'},
-      {name: 'Java'},
-      {name: 'C++'},
-      {name: 'RISC-V'},
-      {name: 'Javascript'},
-    ],
+    skills: [{name: 'Python'}, {name: 'Java'}, {name: 'C++'}, {name: 'RISC-V'}, {name: 'Javascript'}],
   },
   {
     name: 'Web development',
@@ -146,11 +140,7 @@ export const skills: SkillGroup[] = [
   },
   {
     name: 'Data Science',
-    skills: [
-      {name: 'SQL'},
-      {name: 'Pandas'},
-      {name: 'Numpy'},
-    ],
+    skills: [{name: 'SQL'}, {name: 'Pandas'}, {name: 'Numpy'}],
   },
 ];
 
