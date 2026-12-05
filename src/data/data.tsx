@@ -18,7 +18,6 @@ import cifar10image from '../images/portfolio/cifar10.jpg';
 import movieratingimage from '../images/portfolio/movierating.jpg';
 import riscvimage from '../images/portfolio/riscv.png';
 import profilepic from '../images/profilepic.jpg';
-import testimonialImage from '../images/testimonial.webp';
 import {
   About,
   ContactSection,
@@ -28,7 +27,6 @@ import {
   PortfolioItem,
   SkillGroup,
   Social,
-  TestimonialSection,
   TimelineItem,
 } from './dataDef';
 
@@ -49,9 +47,6 @@ export const SectionId = {
   Contact: 'contact',
   Portfolio: 'portfolio',
   Resume: 'resume',
-  Skills: 'skills',
-  Stats: 'stats',
-  Testimonials: 'testimonials',
 } as const;
 
 export type SectionId = (typeof SectionId)[keyof typeof SectionId];
@@ -192,14 +187,6 @@ export const education: TimelineItem[] = [
     content: <p></p>,
   },
 ];
-
-/**
- * Testimonial section
- */
-export const testimonial: TestimonialSection = {
-  imageSrc: testimonialImage,
-  testimonials: [],
-};
 
 /**
  * Contact section

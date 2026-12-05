@@ -4,7 +4,7 @@ yarn compile
 yarn build
 # Vaibhav Sahni — Personal Website
 
-This repository contains a personal portfolio website built with Next.js and TypeScript. The project is structured to be content-driven: sections of the site (Hero, About, Resume, Portfolio, Testimonials, Contact) are populated from data files, and components are kept small and composable.
+This repository contains a personal portfolio website built with Next.js and TypeScript. The project is structured to be content-driven: sections of the site (Hero, About, Resume, Portfolio, Contact) are populated from data files, and components are kept small and composable.
 
 If you're a contributor, maintainer, or reviewer, this README explains how to run, build and deploy the site, what environment variables to set, and where to look for common tasks.
 
@@ -59,7 +59,7 @@ yarn dev
 yarn compile
 ```
 
-Available scripts are defined in `package.json` and include `dev`, `build`, `compile`, `lint`, and `deploy`.
+Available scripts are defined in `package.json` and include `dev`, `build`, `compile`, `lint`, and `start`.
 
 ---
 
@@ -73,7 +73,7 @@ yarn build
 
 This runs the TypeScript build (`yarn compile`) then `next build`.
 
-If you want a static export for hosting on GitHub Pages, add `next export` to the pipeline and configure the output directory for `gh-pages` (the repo previously used `gh-pages -d build` — adjust as necessary).
+The site is deployed on Vercel: pushing to `main` triggers a production deploy, and other branches get preview URLs.
 
 ---
 
@@ -81,7 +81,7 @@ If you want a static export for hosting on GitHub Pages, add `next export` to th
 
 Set the following environment variables for production/CI:
 
-- `NEXT_PUBLIC_SITE_URL` — Full base URL of the site (e.g. `https://your-domain.com`). This value is used to build canonical and Open Graph URLs. If not set, the site uses the `homepage` field from `package.json` as a fallback.
+- `NEXT_PUBLIC_SITE_URL` — Full base URL of the site (e.g. `https://your-domain.com`). This value is used to build canonical and Open Graph URLs. If not set, it defaults to `https://vaibhavsahni.vercel.app`.
 
 You can create a `.env.local` file for local development and add:
 
@@ -106,14 +106,6 @@ Note: environment variables prefixed with `NEXT_PUBLIC_` are exposed to client-s
 
 - External links opened with `target="_blank"` should include `rel="noopener noreferrer"` (this repository has been updated to follow this practice).
 - Forms are basic and currently log data to the console — consider wiring the contact form to an API endpoint or service (EmailJS, Formspree, or a serverless API route).
-
----
-
-## Changes included in this branch
-
-- Image-related TypeScript types were widened to accept both `string` and `StaticImageData` to support static `next/image` imports.
-- Canonical/OG URL handling now prefers `NEXT_PUBLIC_SITE_URL` and falls back to the `homepage` field in `package.json`.
-- Added `rel="noopener noreferrer"` to external links that open in a new tab.
 
 ---
 

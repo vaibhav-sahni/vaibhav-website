@@ -3,16 +3,12 @@ import Head from 'next/head';
 import {useRouter} from 'next/router';
 import {memo, PropsWithChildren} from 'react';
 
-// Read package.json homepage as a fallback for canonical/OG urls when NEXT_PUBLIC_SITE_URL isn't set
-import pkg from '../../../package.json';
 import {HomepageMeta} from '../../data/dataDef';
 
 const Page: NextPage<PropsWithChildren<HomepageMeta>> = memo(({children, title, description}) => {
   const {asPath: pathname} = useRouter();
-  // Prefer an explicit public site url set in env for canonical/OG links
-  // Fallback to the package.json `homepage` field when available
-  const siteUrl =
-    (process.env.NEXT_PUBLIC_SITE_URL && process.env.NEXT_PUBLIC_SITE_URL.trim()) || (pkg && pkg.homepage) || '';
+  // Canonical/OG base url: override with NEXT_PUBLIC_SITE_URL (e.g. once a custom domain is set up)
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://vaibhavsahni.vercel.app';
 
   return (
     <>
@@ -24,9 +20,6 @@ const Page: NextPage<PropsWithChildren<HomepageMeta>> = memo(({children, title, 
         {siteUrl ? <link href={`${siteUrl.replace(/\/$/, '')}${pathname}`} key="canonical" rel="canonical" /> : null}
 
         <link href="/favicon.ico" rel="icon" sizes="any" />
-        <link href="/icon.svg" rel="icon" type="image/svg+xml" />
-        <link href="/apple-touch-icon.png" rel="apple-touch-icon" />
-        <link href="/site.webmanifest" rel="manifest" />
 
         {/* Open Graph : https://ogp.me/ */}
         <meta content={title} property="og:title" />
