@@ -202,6 +202,29 @@ const SpeakerIcon: FC<{muted: boolean}> = memo(({muted}) => (
   </svg>
 ));
 
+const menuIcons: Record<WinId, ReactNode> = {
+  projects: <FolderIcon size={26} />,
+  about: <PersonIcon size={24} />,
+  research: <DocIcon size={20} />,
+  skills: <ComputerIcon size={26} />,
+};
+
+const StartItem: FC<{id: WinId; onPick: (id: WinId) => void}> = memo(({id, onPick}) => {
+  const pick = useCallback(() => onPick(id), [id, onPick]);
+  return (
+    <button className="press" onClick={pick} type="button">
+      {menuIcons[id]} {titles[id]}
+    </button>
+  );
+});
+
+const MailIcon: FC = memo(() => (
+  <svg aria-hidden="true" height="18" viewBox="0 0 24 18" width="24">
+    <rect fill="#FFFFFF" height="16" rx="2" stroke="#151515" strokeWidth="1.5" width="22" x="1" y="1" />
+    <path d="M2 2l10 8 10-8" fill="none" stroke="#151515" strokeWidth="1.5" />
+  </svg>
+));
+
 const Clock: FC = memo(() => {
   const [now, setNow] = useState<string>('');
   useEffect(() => {
@@ -295,6 +318,13 @@ const Home: FC = memo(() => {
   const openProjects = useCallback(() => focus('projects'), [focus]);
   const openSkills = useCallback(() => focus('skills'), [focus]);
   const toggleMenu = useCallback(() => setMenuOpen(o => !o), []);
+  const pickFromMenu = useCallback(
+    (id: WinId) => {
+      setMenuOpen(false);
+      focus(id);
+    },
+    [focus],
+  );
 
   // Everything pressable clicks, unless sound is muted from the tray. Only real presses: the intro
   // plays before anyone has touched the page, and browsers keep audio off until then anyway.
@@ -366,7 +396,7 @@ const Home: FC = memo(() => {
             name="projects"
             onOpen={openProjects}
             pressed={pressed === 'projects'}
-            short="Projects"
+            short="My Projects"
           />
           <DesktopIcon
             icon={icons.person}
@@ -374,7 +404,7 @@ const Home: FC = memo(() => {
             name="about"
             onOpen={openAbout}
             pressed={pressed === 'about'}
-            short="About"
+            short="About Me"
           />
           <DesktopIcon
             icon={icons.doc}
@@ -382,12 +412,12 @@ const Home: FC = memo(() => {
             name="research"
             onOpen={openResearch}
             pressed={pressed === 'research'}
-            short="Research"
+            short="My Research"
           />
-          <DesktopIcon icon={icons.computer} label="My Skills" name="skills" onOpen={openSkills} short="Skills" />
-          <DesktopIcon href={site.resume} icon={icons.pdf} label="My Résumé" short="Résumé" />
-          <DesktopIcon href={site.github} icon={icons.github} label="My GitHub" short="GitHub" />
-          <DesktopIcon href={site.linkedin} icon={icons.linkedin} label="My LinkedIn" short="LinkedIn" />
+          <DesktopIcon icon={icons.computer} label="My Skills" name="skills" onOpen={openSkills} short="My Skills" />
+          <DesktopIcon href={site.resume} icon={icons.pdf} label="My Résumé" short="My Résumé" />
+          <DesktopIcon href={site.github} icon={icons.github} label="My GitHub" short="My GitHub" />
+          <DesktopIcon href={site.linkedin} icon={icons.linkedin} label="My LinkedIn" short="My LinkedIn" />
         </nav>
 
         {wins.about.open && (
@@ -453,18 +483,27 @@ const Home: FC = memo(() => {
             {menuOpen && (
               <div className="start-menu">
                 <div className="start-head">{site.name}</div>
-                <a className="press" href={site.resume} rel="noopener noreferrer" target="_blank">
-                  <PdfIcon size={22} /> Résumé
-                </a>
-                <a className="press" href={`mailto:${site.email}`}>
-                  <DocIcon size={22} /> {site.email}
-                </a>
-                <a className="press" href={site.github} rel="noopener noreferrer" target="_blank">
-                  <GitHubIcon size={24} /> GitHub
-                </a>
-                <a className="press" href={site.linkedin} rel="noopener noreferrer" target="_blank">
-                  <LinkedInIcon size={22} /> LinkedIn
-                </a>
+                <div className="start-cols">
+                  <div className="start-left">
+                    {order.map(id => (
+                      <StartItem id={id} key={id} onPick={pickFromMenu} />
+                    ))}
+                  </div>
+                  <div className="start-right">
+                    <a className="press" href={site.resume} rel="noopener noreferrer" target="_blank">
+                      <PdfIcon size={22} /> My Résumé
+                    </a>
+                    <a className="press" href={site.github} rel="noopener noreferrer" target="_blank">
+                      <GitHubIcon size={24} /> My GitHub
+                    </a>
+                    <a className="press" href={site.linkedin} rel="noopener noreferrer" target="_blank">
+                      <LinkedInIcon size={22} /> My LinkedIn
+                    </a>
+                    <a className="press" href={`mailto:${site.email}`}>
+                      <MailIcon /> Email me
+                    </a>
+                  </div>
+                </div>
               </div>
             )}
           </div>

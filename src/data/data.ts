@@ -4,6 +4,7 @@ import type {StaticImageData} from 'next/image';
 
 import highwaySim from '../images/projects/highway-sim.jpg';
 import packetAnalyzer from '../images/projects/packet-analyzer.jpg';
+import sepsis from '../images/projects/sepsis.jpg';
 import universityErp from '../images/projects/university-erp.jpg';
 import xooms from '../images/projects/xooms.jpg';
 import type {LogoKey} from './logos';
@@ -37,7 +38,8 @@ export const site = {
 };
 
 export const about = {
-  intro: 'CSE at IIIT Delhi, 2024 to 2028. I build networking and systems software.',
+  intro:
+    'CSE at IIIT Delhi, 2024 to 2028. I build networking and systems software, and machine learning models and AI agents.',
   details: 'Gurugram · piano, golf, CTFs',
 };
 
@@ -91,6 +93,17 @@ export const projects: Project[] = [
     summary: 'A tool-using smolagents agent. Scored 50% on GAIA level 1.',
     href: gh + 'gaia-smolagents-agent',
     tile: {file: 'agent.py', bg: '#26361F', fg: '#C6E89A'},
+  },
+  {
+    title: 'Sepsis organ forecasting',
+    category: 'ML',
+    finished: '2026-11',
+    date: 'Nov 2026',
+    lang: 'Python',
+    summary:
+      'Forecasts which organs will worsen in septic ICU patients (MIMIC-IV). Team of six; I built the hourly SOFA scores and targets. 0.87 to 0.94 AUROC at 6 h on five of six organs so far.',
+    href: 'https://github.com/vanshjain-88/Hybrid_Digital_Twin',
+    image: {src: sepsis, alt: 'Bar chart of AUPRC for each organ, LightGBM against persistence and chance'},
   },
   {
     title: 'Packet analyzer',

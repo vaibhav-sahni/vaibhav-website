@@ -90,38 +90,20 @@ a {
 .icons {
   position: absolute;
   left: 14px;
-  top: clamp(8px, calc((100dvh - 700px) / 4), 20px);
+  top: 14px;
   width: 104px;
   display: flex;
   flex-direction: column;
-  /* Seven icons have to fit above the taskbar: the gaps give way first on shorter screens. */
-  gap: clamp(0px, calc((100dvh - 720px) / 6), 14px);
+  gap: 8px;
 }
 
-/* Short laptop screens: smaller icons so the column still clears the taskbar. */
-@media (min-width: 1100px) and (max-height: 720px) {
-  .icon {
-    gap: 3px;
-    padding: 3px 2px;
-
-    svg {
-      width: auto;
-      height: 34px;
-    }
-  }
-
-  .icon-label {
-    font-size: 12px;
-  }
-}
-
-@media (min-width: 1100px) and (max-height: 600px) {
+/* The seven icons share the height between the top of the screen and the taskbar. Each icon is its
+   share minus its label and padding (about 40px), so the column always just fits and the icons grow
+   with the screen up to full size. 120px = taskbar + top and bottom margins + the six gaps. */
+@media (min-width: 1100px) {
   .icon svg {
-    height: 26px;
-  }
-
-  .icon-label {
-    font-size: 11px;
+    width: auto;
+    height: clamp(20px, calc((100dvh - 120px) / 7 - 40px), 50px);
   }
 }
 
@@ -594,7 +576,8 @@ a {
   position: absolute;
   left: 0;
   bottom: 100%;
-  width: 280px;
+  width: 440px;
+  max-width: calc(100vw - 12px);
   display: flex;
   flex-direction: column;
   background: #ffffff;
@@ -603,20 +586,31 @@ a {
   box-shadow: 4px -4px 16px rgba(0, 0, 0, 0.3);
   overflow: hidden;
   animation: win-open 0.12s ease-out;
+  transform-origin: bottom left;
 
-  a {
+  a,
+  button {
     display: flex;
     align-items: center;
     gap: 12px;
+    width: 100%;
     min-height: 44px;
-    padding: 0 16px;
+    padding: 0 14px;
+    border: 0;
+    background: transparent;
     color: var(--ink);
     text-decoration: none;
+    font: inherit;
     font-size: 14px;
+    text-align: left;
 
     &:hover {
       background: #dce7fb;
     }
+  }
+
+  svg {
+    flex: 0 0 auto;
   }
 }
 
@@ -625,6 +619,28 @@ a {
   background: linear-gradient(#3a80f2, var(--blue));
   color: #ffffff;
   font-weight: 700;
+}
+
+/* XP's two columns: windows on the white side, links on the blue side. */
+.start-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.start-left,
+.start-right {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0;
+}
+
+.start-right {
+  background: #d3e5fa;
+  border-left: 1px solid #95bdee;
+
+  a:hover {
+    background: #b9d3f5;
+  }
 }
 
 .tasks {
@@ -714,7 +730,9 @@ a {
   }
 
   .label-short {
-    display: inline;
+    display: inline-block;
+    line-height: 1.15;
+    text-align: center;
   }
 
   .win {
