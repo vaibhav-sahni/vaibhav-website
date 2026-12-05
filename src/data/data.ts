@@ -6,6 +6,7 @@ import highwaySim from '../images/projects/highway-sim.jpg';
 import packetAnalyzer from '../images/projects/packet-analyzer.jpg';
 import universityErp from '../images/projects/university-erp.jpg';
 import xooms from '../images/projects/xooms.jpg';
+import type {LogoKey} from './logos';
 
 export const categories = ['Systems', 'Networking', 'ML', 'Web'] as const;
 export type Category = (typeof categories)[number];
@@ -48,6 +49,35 @@ export const research = {
     'Detecting cryptocurrency pool mining from flow metadata alone, packet sizes and timing with no payloads, including over VPNs and Tor.',
   note: 'With Dr. Sambuddho Chakravarty and Dr. Richa Gupta. Paper in progress.',
 };
+
+// Shown as an icon grid in the Skills window. `logo` picks a mark from logos.ts; without one the
+// tile shows `text` instead.
+export const skills: {name: string; logo?: LogoKey; text?: string}[] = [
+  {name: 'Python', logo: 'python'},
+  {name: 'C', logo: 'c'},
+  {name: 'C++', logo: 'cplusplus'},
+  {name: 'Java', logo: 'openjdk'},
+  {name: 'JavaScript', logo: 'javascript'},
+  {name: 'TypeScript', logo: 'typescript'},
+  {name: 'SQL', text: 'SQL'},
+  {name: 'Bash', logo: 'gnubash'},
+  {name: 'Linux', logo: 'linux'},
+  {name: 'Git', logo: 'git'},
+  {name: 'Docker', logo: 'docker'},
+  {name: 'Wireshark', logo: 'wireshark'},
+  {name: 'tcpdump', text: '$ tcp'},
+  {name: 'PyTorch', logo: 'pytorch'},
+  {name: 'scikit-learn', logo: 'scikitlearn'},
+  {name: 'XGBoost', text: 'XGB'},
+  {name: 'NumPy', logo: 'numpy'},
+  {name: 'pandas', logo: 'pandas'},
+  {name: 'React', logo: 'react'},
+  {name: 'FastAPI', logo: 'fastapi'},
+  {name: 'Django', logo: 'django'},
+  {name: 'PostgreSQL', logo: 'postgresql'},
+  {name: 'HTML', logo: 'html5'},
+  {name: 'SCSS', logo: 'sass'},
+];
 
 const gh = 'https://github.com/vaibhav-sahni/';
 

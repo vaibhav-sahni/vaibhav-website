@@ -1,28 +1,54 @@
 import classNames from 'classnames';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import {FC, memo, ReactNode, useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {FC, memo, ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 
-import {DocIcon, FolderIcon, GitHubIcon, LinkedInIcon, PdfIcon, PersonIcon} from '../components/Desktop/icons';
+import {playClick} from '../components/Desktop/clickSound';
+import {
+  ComputerIcon,
+  DocIcon,
+  FolderIcon,
+  GitHubIcon,
+  LinkedInIcon,
+  PdfIcon,
+  PersonIcon,
+} from '../components/Desktop/icons';
 import ProjectsBrowser from '../components/Desktop/ProjectsBrowser';
 import Window, {Rect} from '../components/Desktop/Window';
 import Page from '../components/Layout/Page';
 import {about, research, site} from '../data/data';
 import profile from '../images/profile.jpg';
 
-type WinId = 'about' | 'research' | 'projects';
+type WinId = 'about' | 'research' | 'projects' | 'skills';
 type WinState = {open: boolean; z: number; rect: Rect | null};
 
-const titles: Record<WinId, string> = {about: 'about_me.txt', research: 'research.md', projects: 'My Projects'};
-const order: WinId[] = ['about', 'research', 'projects'];
+const titles: Record<WinId, string> = {
+  about: 'About Me',
+  research: 'My Research',
+  projects: 'My Projects',
+  skills: 'My Skills',
+};
+const order: WinId[] = ['about', 'research', 'projects', 'skills'];
+
+// Open or close every window at once, keeping each one's place and stacking.
+const setOpen = (w: Record<WinId, WinState>, isOpen: (id: WinId) => boolean) =>
+  Object.fromEntries(order.map(id => [id, {...w[id], open: isOpen(id)}])) as Record<WinId, WinState>;
 
 const initialWindows: Record<WinId, WinState> = {
   about: {open: true, z: 1, rect: null},
   research: {open: true, z: 2, rect: null},
   projects: {open: true, z: 3, rect: null},
+  skills: {open: false, z: 0, rect: null},
 };
+
+// The skill logos are about 30 KB of SVG paths, so they load only when the window opens.
+const SkillsPanel = memo(dynamic(() => import('../components/Desktop/SkillsPanel'), {ssr: false}));
+
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 const icons = {
   folder: <FolderIcon />,
+  computer: <ComputerIcon />,
   doc: <DocIcon />,
   person: <PersonIcon />,
   pdf: <PdfIcon />,
@@ -30,26 +56,151 @@ const icons = {
   linkedin: <LinkedInIcon />,
 };
 
-const DesktopIcon: FC<{label: string; short: string; icon: ReactNode; href?: string; onOpen?: () => void}> = memo(
-  ({label, short, icon, href, onOpen}) =>
-    href ? (
-      <a className="icon press" href={href} rel="noopener noreferrer" target="_blank">
-        {icon}
-        <span className="icon-label">
-          <span className="label-long">{label}</span>
-          <span className="label-short">{short}</span>
-        </span>
-      </a>
-    ) : (
-      <button className="icon press" onClick={onOpen} type="button">
-        {icon}
-        <span className="icon-label">
-          <span className="label-long">{label}</span>
-          <span className="label-short">{short}</span>
-        </span>
-      </button>
-    ),
+type IconProps = {
+  label: string;
+  short: string;
+  icon: ReactNode;
+  href?: string;
+  name?: WinId;
+  pressed?: boolean;
+  onOpen?: () => void;
+};
+
+const DesktopIcon: FC<IconProps> = memo(({label, short, icon, href, name, pressed, onOpen}) =>
+  href ? (
+    <a className="icon press" href={href} rel="noopener noreferrer" target="_blank">
+      {icon}
+      <span className="icon-label">
+        <span className="label-long">{label}</span>
+        <span className="label-short">{short}</span>
+      </span>
+    </a>
+  ) : (
+    <button
+      className={classNames('icon press', {'is-pressed': pressed})}
+      data-icon={name}
+      onClick={onOpen}
+      type="button">
+      {icon}
+      <span className="icon-label">
+        <span className="label-long">{label}</span>
+        <span className="label-short">{short}</span>
+      </span>
+    </button>
+  ),
 );
+
+// First visit: a pointer opens the windows from their icons, so people see that the icons and
+// windows go together. On a desktop a cursor clicks all three; on a phone, where one window shows
+// at a time, a finger taps Projects and then About, which replaces it. Any click, tap, key or
+// scroll skips straight to the end.
+const desktopSteps: WinId[] = ['about', 'research', 'projects'];
+const phoneSteps: WinId[] = ['projects', 'about'];
+
+const IntroPointer: FC<{onPress: (id: WinId | null) => void; onOpen: (id: WinId) => void; onDone: () => void}> = memo(
+  ({onPress, onOpen, onDone}) => {
+    const ref = useRef<HTMLDivElement>(null);
+    const [touch] = useState(() => window.matchMedia('(max-width: 1099px)').matches);
+
+    useEffect(() => {
+      const el = ref.current;
+      if (!el) return;
+      const steps = touch ? phoneSteps : desktopSteps;
+      const timers: number[] = [];
+      let opened = 0;
+      const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+      const place = (x: number, y: number) => (el.style.transform = `translate(${x}px, ${y}px)`);
+      const iconBox = (id: WinId) => document.querySelector(`[data-icon="${id}"] svg`)?.getBoundingClientRect();
+      const open = (id: WinId) => {
+        onPress(null);
+        onOpen(id);
+        opened += 1;
+      };
+
+      const finish = () => {
+        timers.forEach(clearTimeout);
+        steps.slice(opened).forEach(onOpen);
+        opened = steps.length;
+        onPress(null);
+        try {
+          sessionStorage.setItem('intro-seen', '1');
+        } catch {
+          // Private mode: the intro just plays again next time.
+        }
+        onDone();
+      };
+
+      let t: number;
+      if (touch) {
+        // A fingertip appears on the icon, presses, and lifts.
+        t = 500;
+        steps.forEach(id => {
+          const box = iconBox(id);
+          at(t, () => {
+            if (box) place(box.left + box.width / 2 - 20, box.top + box.height / 2 - 20);
+            el.classList.remove('tap');
+            void el.offsetHeight;
+            el.classList.add('tap');
+            el.style.opacity = '1';
+          });
+          t += 300;
+          at(t, () => onPress(id));
+          t += 180;
+          at(t, () => {
+            el.style.opacity = '0';
+            open(id);
+          });
+          t += 750;
+        });
+        at(t, finish);
+      } else {
+        // A cursor glides in from the middle of the screen and clicks each icon.
+        el.style.transition = 'none';
+        place(window.innerWidth * 0.55, window.innerHeight * 0.5);
+        void el.offsetHeight;
+        el.style.transition = '';
+        t = 450;
+        steps.forEach(id => {
+          const box = iconBox(id);
+          if (box) at(t, () => place(box.left + box.width * 0.55, box.top + box.height * 0.6));
+          t += 650;
+          at(t, () => onPress(id));
+          t += 150;
+          at(t, () => open(id));
+          t += 320;
+        });
+        at(t + 150, () => (el.style.opacity = '0'));
+        at(t + 400, finish);
+      }
+
+      const events = ['pointerdown', 'keydown', 'wheel'] as const;
+      events.forEach(e => window.addEventListener(e, finish, {capture: true, once: true}));
+      return () => {
+        timers.forEach(clearTimeout);
+        events.forEach(e => window.removeEventListener(e, finish, {capture: true}));
+      };
+    }, [touch, onPress, onOpen, onDone]);
+
+    return <div aria-hidden="true" className={touch ? 'intro-touch' : 'intro-cursor'} ref={ref} />;
+  },
+);
+
+const SpeakerIcon: FC<{muted: boolean}> = memo(({muted}) => (
+  <svg aria-hidden="true" height="16" viewBox="0 0 16 16" width="16">
+    <path d="M2 6h3l4-3v10L5 10H2z" fill="#FFFFFF" stroke="#0A3F8A" strokeLinejoin="round" />
+    {muted ? (
+      <path d="M11 6l4 4M15 6l-4 4" stroke="#FFFFFF" strokeLinecap="round" strokeWidth="1.5" />
+    ) : (
+      <path
+        d="M11 5.5c1 .7 1.5 1.6 1.5 2.5s-.5 1.8-1.5 2.5"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeLinecap="round"
+        strokeWidth="1.5"
+      />
+    )}
+  </svg>
+));
 
 const Clock: FC = memo(() => {
   const [now, setNow] = useState<string>('');
@@ -80,11 +231,14 @@ const TaskButton: FC<{id: WinId; open: boolean; active: boolean; onToggle: (id: 
 const Home: FC = memo(() => {
   const [wins, setWins] = useState(initialWindows);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [intro, setIntro] = useState(false);
+  const [pressed, setPressed] = useState<WinId | null>(null);
   const top = useRef(3);
   const menuRef = useRef<HTMLDivElement>(null);
 
   // On phones there is room for one window: opening one closes the rest.
   const narrow = useRef(false);
+  const introStarted = useRef(false);
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 1099px)');
     let first = true;
@@ -92,15 +246,11 @@ const Home: FC = memo(() => {
       narrow.current = mq.matches;
       const opening = first;
       first = false;
-      if (!mq.matches) return;
+      if (!mq.matches || (opening && introStarted.current)) return;
       setWins(w => {
         const topmost = order.filter(id => w[id].open).sort((a, b) => w[b].z - w[a].z)[0];
         const keep = opening ? 'about' : topmost ?? 'about';
-        return {
-          about: {...w.about, open: keep === 'about'},
-          research: {...w.research, open: keep === 'research'},
-          projects: {...w.projects, open: keep === 'projects'},
-        };
+        return setOpen(w, id => id === keep);
       });
     };
     apply();
@@ -118,6 +268,18 @@ const Home: FC = memo(() => {
       return next;
     });
   }, []);
+  // The script in _document flags a first visit before paint; start from an empty desktop.
+  useIsoLayoutEffect(() => {
+    if (document.documentElement.dataset.intro !== '1') return;
+    introStarted.current = true;
+    setWins(w => setOpen(w, () => false));
+    setIntro(true);
+  }, []);
+  useIsoLayoutEffect(() => {
+    if (intro) delete document.documentElement.dataset.intro;
+  }, [intro]);
+  const endIntro = useCallback(() => setIntro(false), []);
+
   const close = useCallback((id: string) => setWins(w => ({...w, [id]: {...w[id as WinId], open: false}})), []);
   const move = useCallback((id: string, rect: Rect) => setWins(w => ({...w, [id]: {...w[id as WinId], rect}})), []);
 
@@ -131,7 +293,38 @@ const Home: FC = memo(() => {
   const openAbout = useCallback(() => focus('about'), [focus]);
   const openResearch = useCallback(() => focus('research'), [focus]);
   const openProjects = useCallback(() => focus('projects'), [focus]);
+  const openSkills = useCallback(() => focus('skills'), [focus]);
   const toggleMenu = useCallback(() => setMenuOpen(o => !o), []);
+
+  // Everything pressable clicks, unless sound is muted from the tray. Only real presses: the intro
+  // plays before anyone has touched the page, and browsers keep audio off until then anyway.
+  const [muted, setMuted] = useState(false);
+  const mutedRef = useRef(false);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('muted') === '1';
+      mutedRef.current = saved;
+      setMuted(saved);
+    } catch {
+      // Storage blocked: sound stays on.
+    }
+    const onDown = (e: PointerEvent) => {
+      if (!mutedRef.current && e.isTrusted && (e.target as Element).closest?.('.press')) playClick();
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, []);
+  const toggleMute = useCallback(() => {
+    setMuted(m => {
+      mutedRef.current = !m;
+      try {
+        localStorage.setItem('muted', m ? '0' : '1');
+      } catch {
+        // Storage blocked: the choice lasts for this visit.
+      }
+      return !m;
+    });
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -167,12 +360,34 @@ const Home: FC = memo(() => {
       <main className="desktop">
         <h1 className="sr-only">{site.name}</h1>
         <nav aria-label="Desktop" className="icons">
-          <DesktopIcon icon={icons.folder} label="My Projects" onOpen={openProjects} short="Projects" />
-          <DesktopIcon icon={icons.person} label="about_me.txt" onOpen={openAbout} short="About" />
-          <DesktopIcon icon={icons.doc} label="research.md" onOpen={openResearch} short="Research" />
-          <DesktopIcon href={site.resume} icon={icons.pdf} label="résumé.pdf" short="Résumé" />
-          <DesktopIcon href={site.github} icon={icons.github} label="GitHub" short="GitHub" />
-          <DesktopIcon href={site.linkedin} icon={icons.linkedin} label="LinkedIn" short="LinkedIn" />
+          <DesktopIcon
+            icon={icons.folder}
+            label="My Projects"
+            name="projects"
+            onOpen={openProjects}
+            pressed={pressed === 'projects'}
+            short="Projects"
+          />
+          <DesktopIcon
+            icon={icons.person}
+            label="About Me"
+            name="about"
+            onOpen={openAbout}
+            pressed={pressed === 'about'}
+            short="About"
+          />
+          <DesktopIcon
+            icon={icons.doc}
+            label="My Research"
+            name="research"
+            onOpen={openResearch}
+            pressed={pressed === 'research'}
+            short="Research"
+          />
+          <DesktopIcon icon={icons.computer} label="My Skills" name="skills" onOpen={openSkills} short="Skills" />
+          <DesktopIcon href={site.resume} icon={icons.pdf} label="My Résumé" short="Résumé" />
+          <DesktopIcon href={site.github} icon={icons.github} label="My GitHub" short="GitHub" />
+          <DesktopIcon href={site.linkedin} icon={icons.linkedin} label="My LinkedIn" short="LinkedIn" />
         </nav>
 
         {wins.about.open && (
@@ -216,11 +431,19 @@ const Home: FC = memo(() => {
           </Window>
         )}
 
+        {wins.skills.open && (
+          <Window {...winProps('skills')}>
+            <SkillsPanel />
+          </Window>
+        )}
+
         {wins.projects.open && (
           <Window {...winProps('projects')}>
             <ProjectsBrowser />
           </Window>
         )}
+
+        {intro && <IntroPointer onDone={endIntro} onOpen={focus} onPress={setPressed} />}
 
         <footer className="taskbar">
           <div className="start-wrap" ref={menuRef}>
@@ -252,6 +475,14 @@ const Home: FC = memo(() => {
           </div>
           <div className="tray">
             <span className="tray-status">netsec-lab: running</span>
+            <button
+              aria-label={muted ? 'Turn click sound on' : 'Turn click sound off'}
+              aria-pressed={!muted}
+              className="tray-sound press"
+              onClick={toggleMute}
+              type="button">
+              <SpeakerIcon muted={muted} />
+            </button>
             <Clock />
           </div>
         </footer>

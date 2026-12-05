@@ -9,6 +9,8 @@
   --blue: #0b4cc9;
   --blue-dark: #072a7a;
   --taskbar: 44px;
+  --cursor: url('/cursors/arrow.svg') 2 2, default;
+  --cursor-hand: url('/cursors/hand.svg') 11 2, pointer;
 }
 
 * {
@@ -26,6 +28,12 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.5;
+  cursor: var(--cursor);
+}
+
+a,
+button {
+  cursor: var(--cursor-hand);
 }
 
 a {
@@ -52,13 +60,14 @@ a {
 
 /* Click feedback: everything clickable sinks a little while pressed. */
 .press {
-  cursor: pointer;
+  cursor: var(--cursor-hand);
   transition:
     transform 0.08s ease-out,
     filter 0.08s ease-out,
     box-shadow 0.08s ease-out;
 
-  &:active {
+  &:active,
+  &.is-pressed {
     transform: translateY(1px) scale(0.96);
     filter: brightness(0.9);
   }
@@ -101,7 +110,8 @@ a {
   color: #ffffff;
 
   &:hover .icon-label,
-  &:focus-visible .icon-label {
+  &:focus-visible .icon-label,
+  &.is-pressed .icon-label {
     background: var(--blue);
   }
 }
@@ -127,7 +137,7 @@ a {
   border-radius: 9px 9px 4px 4px;
   box-shadow: 4px 6px 16px rgba(0, 0, 0, 0.35);
   overflow: hidden;
-  animation: win-open 0.16s ease-out;
+  animation: win-open 0.22s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
 .win-active {
@@ -137,7 +147,7 @@ a {
 @keyframes win-open {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.15);
   }
 }
 
@@ -147,13 +157,9 @@ a {
   justify-content: space-between;
   padding: 5px 6px 5px 12px;
   background: linear-gradient(#7c9fdc, #5b82cc);
-  cursor: grab;
+  cursor: var(--cursor);
   user-select: none;
   touch-action: none;
-
-  &:active {
-    cursor: grabbing;
-  }
 }
 
 .win-active .win-bar {
@@ -281,6 +287,94 @@ a {
   }
 }
 
+.win-skills {
+  left: 220px;
+  top: 90px;
+  width: 540px;
+  height: 330px;
+
+  .win-body {
+    overflow-y: scroll;
+  }
+}
+
+.skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 14px 6px;
+  margin: 0;
+  padding: 18px 14px;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+  }
+}
+
+.skill-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.skill-tile-dark {
+  border-color: #2b2f38;
+  background: #23272f;
+}
+
+.skill-tile-text {
+  color: #e8e6df;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.skill-name {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+/* Scrollbars that are always visible, so a list that scrolls looks like it does. macOS and phones
+   hide plain scrollbars until you scroll; a styled one stays put. */
+.win-skills .win-body,
+.browser-rows {
+  &::-webkit-scrollbar {
+    width: 14px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #eeede5;
+    border-left: 1px solid var(--rule);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    min-height: 40px;
+    border: 3px solid #eeede5;
+    border-radius: 7px;
+    background: #9fb6de;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: #7f9dd0;
+  }
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .win-skills .win-body,
+  .browser-rows {
+    scrollbar-color: #9fb6de #eeede5;
+  }
+}
+
 /* Project browser */
 .browser {
   height: 100%;
@@ -374,7 +468,7 @@ a {
 .browser-rows {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  overflow-y: scroll;
   padding: 4px 6px;
 }
 
@@ -545,6 +639,18 @@ a {
   font-size: 13px;
 }
 
+.tray-sound {
+  display: flex;
+  padding: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
+}
+
 /* Small screens: still a desktop. Icons sit in a row along the top and
    one window at a time fills the space below them. */
 @media (max-width: 1099px) {
@@ -595,12 +701,33 @@ a {
     bottom: auto !important;
   }
 
-  .win-bar {
-    cursor: default;
-  }
-
   .win-body {
     overflow-y: auto;
+  }
+
+  .win-skills {
+    bottom: auto !important;
+    height: min(52dvh, 400px) !important;
+  }
+
+  .skills {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px 4px;
+    padding: 12px 6px;
+  }
+
+  .skill-tile {
+    width: 40px;
+    height: 40px;
+
+    svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  .skill-name {
+    font-size: 11px;
   }
 
   .photo {
@@ -664,6 +791,57 @@ a {
 
   .taskbar {
     justify-content: space-between;
+  }
+}
+
+/* First-visit intro: a cursor opens the three windows. */
+html[data-intro] .win {
+  display: none;
+}
+
+.intro-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: 32px;
+  height: 32px;
+  background: url('/cursors/arrow.svg') no-repeat;
+  pointer-events: none;
+  transition:
+    transform 0.65s cubic-bezier(0.45, 0, 0.2, 1),
+    opacity 0.25s;
+}
+
+.intro-touch {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: 40px;
+  height: 40px;
+  border: 2px solid rgba(0, 0, 0, 0.35);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+
+  &.tap {
+    animation: tap 0.45s ease-out;
+  }
+}
+
+@keyframes tap {
+  0% {
+    scale: 1.5;
+  }
+  45% {
+    scale: 0.8;
+  }
+  100% {
+    scale: 1;
   }
 }
 

@@ -1,5 +1,7 @@
 import classNames from 'classnames';
-import {CSSProperties, FC, memo, PointerEvent, ReactNode, useCallback, useRef} from 'react';
+import {CSSProperties, FC, memo, PointerEvent, ReactNode, useCallback, useEffect, useLayoutEffect, useRef} from 'react';
+
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 export type Rect = {x: number; y: number; w: number; h: number};
 
@@ -23,6 +25,16 @@ const Window: FC<Props> = memo(
   ({id, title, className, z, active, rect, onFocus, onClose, onMinimize, onMove, children}) => {
     const ref = useRef<HTMLElement>(null);
     const drag = useRef<{dx: number; dy: number; w: number; h: number} | null>(null);
+
+    // Grow out of the desktop icon that opens this window.
+    useIsoLayoutEffect(() => {
+      const icon = document.querySelector(`[data-icon="${id}"] svg`);
+      const win = ref.current;
+      if (!icon || !win) return;
+      const a = icon.getBoundingClientRect();
+      const b = win.getBoundingClientRect();
+      win.style.transformOrigin = `${a.left + a.width / 2 - b.left}px ${a.top + a.height / 2 - b.top}px`;
+    }, [id]);
 
     const startDrag = useCallback(
       (e: PointerEvent<HTMLDivElement>) => {

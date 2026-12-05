@@ -68,3 +68,13 @@ export const PersonIcon: FC<{size?: number}> = memo(({size = 48}) => (
     <path d="M9.5 39c2.5-7 8-10 14.5-10s12 3 14.5 10" fill="#FFFFFF" stroke="#151515" strokeWidth="2" />
   </svg>
 ));
+
+export const ComputerIcon: FC<{size?: number}> = memo(({size = 50}) => (
+  <svg aria-hidden="true" height={(size * 46) / 50} viewBox="0 0 50 46" width={size}>
+    <rect fill="#D8D4C8" height="32" rx="3" stroke="#151515" strokeWidth="2" width="46" x="2" y="2" />
+    <rect fill="#3A7BD5" height="22" stroke="#151515" strokeWidth="1.5" width="36" x="7" y="7" />
+    <path d="M10 25l8-8 6 5 5-4 11 7" fill="none" stroke="#9FD36B" strokeWidth="2" />
+    <path d="M19 34l-3 7h18l-3-7" fill="#D8D4C8" stroke="#151515" strokeLinejoin="round" strokeWidth="2" />
+    <path d="M11 43h28" stroke="#151515" strokeLinecap="round" strokeWidth="2.5" />
+  </svg>
+));
