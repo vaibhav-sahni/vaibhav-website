@@ -30,7 +30,8 @@ export type Project = {
 export const site = {
   name: 'Vaibhav Sahni',
   title: 'Vaibhav Sahni',
-  description: 'Vaibhav Sahni: computer science student at IIIT Delhi. Networking and systems projects.',
+  description:
+    'Vaibhav Sahni: computer science student at IIIT Delhi. Networking, systems and machine learning projects.',
   resume: '/Vaibhav_Sahni_Resume.pdf',
   email: 'vaibhav24596@iiitd.ac.in',
   github: 'https://github.com/vaibhav-sahni',

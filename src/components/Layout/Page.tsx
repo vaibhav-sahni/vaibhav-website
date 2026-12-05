@@ -25,8 +25,19 @@ const Page: NextPage<PropsWithChildren<HomepageMeta>> = memo(({children, title, 
         <meta content={title} property="og:title" />
         <meta content={description} property="og:description" />
         {siteUrl ? <meta content={`${siteUrl.replace(/\/$/, '')}${pathname}`} property="og:url" /> : null}
+        <meta content="website" property="og:type" />
+        {/* Link previews (LinkedIn, X, Slack) need an absolute image URL. */}
+        <meta content={`${siteUrl.replace(/\/$/, '')}/og.jpg`} property="og:image" />
+        <meta content="1200" property="og:image:width" />
+        <meta content="628" property="og:image:height" />
+        <meta
+          content="The site: a desktop with About Me, My Research and My Projects windows open"
+          property="og:image:alt"
+        />
 
         {/* Twitter: https://developer.twitter.com/en/docs/twitter-for-websites/cards/overview/markup */}
+        <meta content="summary_large_image" name="twitter:card" />
+        <meta content={`${siteUrl.replace(/\/$/, '')}/og.jpg`} name="twitter:image" />
         <meta content={title} name="twitter:title" />
         <meta content={description} name="twitter:description" />
       </Head>
