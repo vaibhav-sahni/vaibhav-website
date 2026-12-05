@@ -11,19 +11,14 @@
     "start": "yarn next start"
   },
   "dependencies": {
-    "@headlessui/react": "^1.7.16",
-    "@heroicons/react": "^2.0.18",
     "autoprefixer": "10.4.16",
     "classnames": "^2.3.2",
     "next": "^14.0.3",
     "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "typewriter-effect": "^2.21.0"
+    "react-dom": "^18.2.0"
   },
   "devDependencies": {
     "@next/eslint-plugin-next": "^14.0.3",
-    "@tailwindcss/forms": "^0.5.4",
-    "@tailwindcss/typography": "^0.5.9",
     "@types/node": "^20.4.5",
     "@types/react": "^18.2.18",
     "@typescript-eslint/eslint-plugin": "^6.2.1",
