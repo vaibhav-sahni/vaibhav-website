@@ -90,11 +90,39 @@ a {
 .icons {
   position: absolute;
   left: 14px;
-  top: 20px;
+  top: clamp(8px, calc((100dvh - 700px) / 4), 20px);
   width: 104px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  /* Seven icons have to fit above the taskbar: the gaps give way first on shorter screens. */
+  gap: clamp(0px, calc((100dvh - 720px) / 6), 14px);
+}
+
+/* Short laptop screens: smaller icons so the column still clears the taskbar. */
+@media (min-width: 1100px) and (max-height: 720px) {
+  .icon {
+    gap: 3px;
+    padding: 3px 2px;
+
+    svg {
+      width: auto;
+      height: 34px;
+    }
+  }
+
+  .icon-label {
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 1100px) and (max-height: 600px) {
+  .icon svg {
+    height: 26px;
+  }
+
+  .icon-label {
+    font-size: 11px;
+  }
 }
 
 .icon {
